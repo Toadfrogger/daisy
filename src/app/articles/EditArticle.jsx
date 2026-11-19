@@ -1,6 +1,10 @@
+import { useState } from "react";
+import {toast} from "react-toastify";
 
 
-export function EditArticle() {
+export function EditArticle({onAdd, editing}) {
+    const [articles, setArticles] = useState([]);
+    const [editing, setEditing] = useState(null);
     return (
         <div className="text-right mb-8">
             {/* Open the modal using document.getElementById('ID').showModal() method */}
@@ -15,7 +19,7 @@ export function EditArticle() {
                             <button className="btn">Close</button>
                             <button className="btn btn-success">Publish</button>
                         </form>
-                        
+
                     </div>
                 </div>
             </dialog>
