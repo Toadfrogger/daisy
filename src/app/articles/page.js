@@ -1,11 +1,13 @@
 'use client'
 
+import { EditArticle } from "./EditArticle";
+
 export default function Page() {
     return (
 
         <div className="overflow-x-auto">
-            <h1 className="mx-auto font-xl">Articles</h1>
-            <button className="mx-auto">New Article</button>
+            <EditArticle/>
+            
             <table className="table">
                 {/* head */}
                 <thead>
