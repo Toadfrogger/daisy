@@ -41,7 +41,7 @@ export default function Page() {
                                     </div>
                                 </div>
                                 <div>
-                                    <div className="font-bold">Hart Hagerty</div>
+                                    <div className="font-bold">{article.user.name}</div>
                                     <div className="text-sm opacity-50">United States</div>
                                 </div>
                             </div>
@@ -53,7 +53,7 @@ export default function Page() {
                         </td>
                         <td>Purple</td>
                         <th>
-                            <button className="btn btn-ghost btn-xs">details</button>
+                            <button className="btn btn-ghost btn-xs">Edit</button>
                         </th>
                     </tr>
                     {/* row 2 */}
@@ -85,7 +85,7 @@ export default function Page() {
                         </td>
                         <td>Red</td>
                         <th>
-                            <button className="btn btn-ghost btn-xs">details</button>
+                            <button className="btn btn-ghost btn-xs">Edit</button>
                         </th>
                     </tr>
                     {/* row 3 */}
