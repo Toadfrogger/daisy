@@ -4,6 +4,8 @@ import { EditArticle } from "./EditArticle";
 import {useEffect, useState} from "react";
 
 export default function Page() {
+    const [articles, setArticles]=useState([]);
+    const [editing, setEditing]=useState(null);
     return (
 
         <div className="overflow-x-auto">
