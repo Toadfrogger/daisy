@@ -1,10 +1,51 @@
+"use client"
 import { useState } from "react";
-import {toast} from "react-toastify";
+import { toast } from "react-toastify";
 
 
-export function EditArticle({onAdd, editing}) {
-    const [articles, setArticles] = useState([]);
-    const [editing, setEditing] = useState(null);
+export function EditArticle({ onAdd, editing }) {
+    const [title, setTitle] = useState(editing ? editing.title : "");
+    const [markdown, setMarkdown] = useState(editing ? editing.body_markdown : "");
+    const [saving, setSaving] = useState(false);
+
+    useEffect(() => {
+        setTitle(editing.title);
+        setMarkdown(editing.body_markdown);
+
+    }, [editing]);
+
+
+    console.log(editing);
+
+    async function submit() {
+        setSaving(true);
+
+        if (editing) {
+            await fetch(`/api/articles/${editing.id}`, {
+                method: "PUT",
+                body: JSON.stringify({ title, markdown }),
+
+            });
+
+        } else {
+            await fetch("/api/articles", {
+                method: "POST",
+                body: JSON.stringify({ title, markdown }),
+
+            });
+
+
+
+        }
+
+
+        setSaving(false);
+        document.getElementById("editArticle").close();
+
+        onAdd();
+        toast.success("New aricle successfule created");
+    }
+
     return (
         <div className="text-right mb-8">
             {/* Open the modal using document.getElementById('ID').showModal() method */}

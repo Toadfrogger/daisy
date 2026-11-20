@@ -1,15 +1,33 @@
 'use client'
 
 import { EditArticle } from "./EditArticle";
+import { useEffect, useState } from "react";
 
 
 
 export default function Page() {
+    const [articles, setArticles] = useState([]);
+    const [editing, setEditing] = useState(null);
+
+    function loadArticles() {
+        fetch("/api/articles").then((res) => JSON()).then((result) => { setArticles(result) });
+    }
+
+    useEffect(() => {
+        loadArticles();
+    }, []);
+
+    function editArticle(article){
+        setEditing(article);
+        document.getElementById("editArticle").showModal();
+
+    }
 
     return (
 
         <div className="overflow-x-auto">
-            <EditArticle />
+            <EditArticle onAdd={loadArticles} editing={editing} />
+            <ToastContainer />
 
             <table className="table">
                 {/* head */}
@@ -44,8 +62,8 @@ export default function Page() {
                                         </div>
                                     </div>
                                     <div>
-                                        <div className="font-bold">{article.user.name}</div>
-                                        <div className="text-sm opacity-50">United States</div>
+                                        <div className="font-bold">{article.title}</div>
+                                        <div className="text-sm opacity-50">{article.user.name}</div>
                                     </div>
                                 </div>
                             </td>
@@ -54,9 +72,8 @@ export default function Page() {
                                 <br />
                                 <span className="badge badge-ghost badge-sm">Desktop Support Technician</span>
                             </td>
-                            <td>Purple</td>
                             <th>
-                                <button className="btn btn-ghost btn-xs" onClick={EditArticle}>Edit</button>
+                                <button className="btn btn-ghost btn-xs" onClick={EditArticle(article)}>Edit</button>
                             </th>
                         </tr>
                     ))}

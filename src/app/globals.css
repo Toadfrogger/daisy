@@ -2,6 +2,6 @@
 @plugin "daisyui" {
   themes: caramellatte;
 }
-
+@import "react-toastify/dist/ReactToastify.css";
 
 
