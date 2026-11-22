@@ -1,6 +1,8 @@
-"use client"
-import { useState } from "react";
+"use client";
+
 import { toast } from "react-toastify";
+import { useState } from "react";
+import { useEffect } from 'react';
 
 
 export function EditArticle({ onAdd, editing }) {
@@ -9,8 +11,15 @@ export function EditArticle({ onAdd, editing }) {
     const [saving, setSaving] = useState(false);
 
     useEffect(() => {
-        setTitle(editing.title);
-        setMarkdown(editing.body_markdown);
+
+        if (editing) {
+            setTitle(editing.title);
+            setMarkdown(editing.body_markdown);
+        } else {
+            setTitle("");
+            setMarkdown("");
+        }
+
 
     }, [editing]);
 

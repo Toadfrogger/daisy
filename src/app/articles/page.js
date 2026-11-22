@@ -2,7 +2,9 @@
 
 import { EditArticle } from "./EditArticle";
 import { useEffect, useState } from "react";
-import { ToastContainer } from "react-toastify/unstyled";
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
 
 
 
@@ -11,7 +13,7 @@ export default function Page() {
     const [editing, setEditing] = useState(null);
 
     function loadArticles() {
-        fetch("/api/articles").then((res) => JSON()).then((result) => { setArticles(result) });
+        fetch("/api/articles").then((res) => res.json()).then((result) => { setArticles(result) });
     }
 
     useEffect(() => {
@@ -20,7 +22,7 @@ export default function Page() {
 
     function editArticle(article){
         setEditing(article);
-        document.getElementById("editArticle").showModal();
+        document.getElementById{editArticle}?.showModal();
 
     }
 
@@ -59,12 +61,12 @@ export default function Page() {
                                         <div className="mask mask-squircle h-12 w-12">
                                             <img
                                                 src={article.social_image}
-                                                alt="Avatar Tailwind CSS Component" />
+                                                alt={article.title|| "Article image"} />
                                         </div>
                                     </div>
                                     <div>
                                         <div className="font-bold">{article.title}</div>
-                                        <div className="text-sm opacity-50">{article.user.name}</div>
+                                        <div className="text-sm opacity-50">{article.user?.name}</div>
                                     </div>
                                 </div>
                             </td>
@@ -74,24 +76,32 @@ export default function Page() {
                                 <span className="badge badge-ghost badge-sm">Desktop Support Technician</span>
                             </td>
                             <th>
-                                <button className="btn btn-ghost btn-xs" onClick={EditArticle(article)}>Edit</button>
+                                <button className="btn btn-ghost btn-xs" onClick={editArticle(article)}>Edit</button>
                             </th>
                         </tr>
                     ))}
 
                 </tbody>
-                {/* foot */}
-                <tfoot>
-                    <tr>
-                        <th></th>
-                        <th>Name</th>
-                        <th>Job</th>
-                        <th>Favorite Color</th>
-                        <th></th>
-                    </tr>
-                </tfoot>
+
             </table>
         </div>
 
     );
+}
+
+async function loadArticles() {
+    try {
+        const res = await fetch("/api/artilces");
+
+        if (!res.ok) {
+            console.error("Server error:", res.status, await res.text());
+            return;
+        }
+
+        const text = await res.text();
+        const result = text ? JSON.parse(text) : [];
+        setArticles(result);
+    } catch (error) {
+        console.error("Failed to load articles:", error);
+    }
 }
