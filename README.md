@@ -1,5 +1,13 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
+## Articles
+
+The `/articles` page lets you create, edit, and delete articles. Articles are stored in a local SQLite database at `data/articles.sqlite`; set `ARTICLE_DATABASE_PATH` to use a different file location. The SQLite database is provided by Node.js, so use Node.js 22.13 or newer.
+
+This local-file setup is intended for local development. A hosted deployment needs a persistent volume for the database file or a managed database; ephemeral serverless filesystems will not preserve articles across deployments.
+
+The article-management API does not include sign-in protection yet. Add authentication before exposing it on a public deployment.
+
 ## Getting Started
 
 First, run the development server:

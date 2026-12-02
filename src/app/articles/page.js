@@ -1,107 +1,180 @@
-'use client'
+"use client";
 
+import { useCallback, useEffect, useState } from "react";
+import { toast } from "react-toastify";
 import { EditArticle } from "./EditArticle";
-import { useEffect, useState } from "react";
-import { ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
-
-
-
 
 export default function Page() {
     const [articles, setArticles] = useState([]);
     const [editing, setEditing] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState("");
+    const [deletingId, setDeletingId] = useState(null);
+    const [editorSession, setEditorSession] = useState(0);
 
-    function loadArticles() {
-        fetch("/api/articles").then((res) => res.json()).then((result) => { setArticles(result) });
-    }
-
-    useEffect(() => {
-        loadArticles();
+    const requestArticles = useCallback(async () => {
+        const response = await fetch("/api/articles", { cache: "no-store" });
+        if (!response.ok) {
+            throw new Error(`Could not load articles (Status ${response.status})`);
+        }
+        return response.json();
     }, []);
 
-    function editArticle(article){
-        setEditing(article);
-        document.getElementById{editArticle}?.showModal();
+    const loadArticles = useCallback(async () => {
+        try {
+            setArticles(await requestArticles());
+            setLoadError("");
+        } catch (error) {
+            setLoadError(error.message || "Could not load articles");
+        } finally {
+            setLoading(false);
+        }
+    }, [requestArticles]);
 
+    useEffect(() => {
+        let isCurrent = true;
+        requestArticles()
+            .then((result) => {
+                if (isCurrent) {
+                    setArticles(result);
+                    setLoading(false);
+                }
+            })
+            .catch((error) => {
+                if (isCurrent) {
+                    setLoadError(error.message || "Could not load articles");
+                    setLoading(false);
+                }
+            });
+
+        return () => {
+            isCurrent = false;
+        };
+    }, [requestArticles]);
+
+    function editArticle(article) {
+        setEditing(article);
+        setEditorSession((current) => current + 1);
+        document.getElementById("editArticle")?.showModal();
     }
 
-    return (
+    function newArticle() {
+        setEditing(null);
+        setEditorSession((current) => current + 1);
+    }
 
-        <div className="overflow-x-auto">
-            <EditArticle onAdd={loadArticles} editing={editing} />
-            <ToastContainer />
-
-            <table className="table">
-                {/* head */}
-                <thead>
-                    <tr>
-                        <th>
-                            <label>
-                                <input type="checkbox" className="checkbox" />
-                            </label>
-                        </th>
-                        <th>Name</th>
-                        <th>Job</th>
-                        <th>Favorite Color</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {articles.map((article) => (
-                        <tr key={article.id}>
-                            <th>
-                                <label>
-                                    <input type="checkbox" className="checkbox" />
-                                </label>
-                            </th>
-                            <td>
-                                <div className="flex items-center gap-3">
-                                    <div className="avatar">
-                                        <div className="mask mask-squircle h-12 w-12">
-                                            <img
-                                                src={article.social_image}
-                                                alt={article.title|| "Article image"} />
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <div className="font-bold">{article.title}</div>
-                                        <div className="text-sm opacity-50">{article.user?.name}</div>
-                                    </div>
-                                </div>
-                            </td>
-                            <td>
-                                Zemlak, Daniel and Leannon
-                                <br />
-                                <span className="badge badge-ghost badge-sm">Desktop Support Technician</span>
-                            </td>
-                            <th>
-                                <button className="btn btn-ghost btn-xs" onClick={editArticle(article)}>Edit</button>
-                            </th>
-                        </tr>
-                    ))}
-
-                </tbody>
-
-            </table>
-        </div>
-
-    );
-}
-
-async function loadArticles() {
-    try {
-        const res = await fetch("/api/artilces");
-
-        if (!res.ok) {
-            console.error("Server error:", res.status, await res.text());
+    async function removeArticle(article) {
+        if (!window.confirm(`Delete "${article.title}"? This cannot be undone.`)) {
             return;
         }
 
-        const text = await res.text();
-        const result = text ? JSON.parse(text) : [];
-        setArticles(result);
-    } catch (error) {
-        console.error("Failed to load articles:", error);
+        setDeletingId(article.id);
+        try {
+            const response = await fetch(`/api/articles/${article.id}`, { method: "DELETE" });
+            if (!response.ok) {
+                const error = await response.json().catch(() => ({}));
+                throw new Error(
+                    error.error || `Could not delete article (Status ${response.status})`
+                );
+            }
+            toast.success("Article deleted");
+            await loadArticles();
+        } catch (error) {
+            toast.error(error.message || "Could not delete article");
+        } finally {
+            setDeletingId(null);
+        }
     }
+
+    return (
+        <section>
+            <EditArticle
+                onAdd={loadArticles}
+                editing={editing}
+                onNew={newArticle}
+                editorSession={editorSession}
+            />
+
+            <header className="mb-6">
+                <h1 className="text-3xl font-bold">Articles</h1>
+                <p className="mt-2 text-base-content/70">
+                    Create, edit, and manage your articles.
+                </p>
+            </header>
+
+            {loadError && (
+                <div role="alert" className="alert alert-error mb-4">
+                    <span>{loadError}</span>
+                    <button
+                        className="btn btn-sm"
+                        onClick={() => {
+                            setLoading(true);
+                            loadArticles();
+                        }}
+                    >
+                        Try again
+                    </button>
+                </div>
+            )}
+
+            <div className="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+                <table className="table">
+                    <thead>
+                        <tr>
+                            <th>Article</th>
+                            <th>Last updated</th>
+                            <th className="text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {loading ? (
+                            <tr>
+                                <td colSpan="3" className="py-10 text-center">
+                                    <span
+                                        className="loading loading-spinner loading-md"
+                                        aria-label="Loading articles"
+                                    />
+                                </td>
+                            </tr>
+                        ) : articles.length === 0 && !loadError ? (
+                            <tr>
+                                <td colSpan="3" className="py-10 text-center text-base-content/70">
+                                    No articles yet. Create your first one to get started.
+                                </td>
+                            </tr>
+                        ) : (
+                            articles.map((article) => (
+                                <tr key={article.id}>
+                                    <td>
+                                        <div className="font-semibold">{article.title}</div>
+                                        <div className="mt-1 max-w-xl truncate text-sm text-base-content/60">
+                                            {article.body_markdown}
+                                        </div>
+                                    </td>
+                                    <td>{new Date(article.updated_at).toLocaleDateString()}</td>
+                                    <td>
+                                        <div className="flex justify-end gap-2">
+                                            <button
+                                                className="btn btn-ghost btn-sm"
+                                                onClick={() => editArticle(article)}
+                                            >
+                                                Edit
+                                            </button>
+                                            <button
+                                                className="btn btn-ghost btn-sm text-error"
+                                                onClick={() => removeArticle(article)}
+                                                disabled={deletingId === article.id}
+                                            >
+                                                {deletingId === article.id ? "Deleting..." : "Delete"}
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))
+                        )}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    );
 }
